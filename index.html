@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>學測單字卡（離線版）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f45c4,#0f1d52);--card:light-dark(#ffffff,#18224a);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#5a6180,#aab3d9);--line:light-dark(#e3e6f2,#2c3870);--acc:#ffd23f;--acc2:light-dark(#1f45c4,#8fa6ff);--chip:light-dark(#eef2ff,#24306a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Outfit","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:28px 16px 56px}
+header{color:#fff;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header h1{margin:0;font-size:20px;font-weight:600}
+header p{margin:0;opacity:.8;font-size:14px}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;padding:6px 4px 30px;perspective:1600px}
+.flip{position:relative;width:100%;min-height:440px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:start;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.2,1);display:block}
+.flip.on{transform:rotateY(180deg)}
+.flip:focus-visible{outline:3px solid var(--acc);outline-offset:6px;border-radius:22px}
+.face{position:absolute;inset:0;background:var(--card);border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.26);backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:clamp(22px,5vw,44px);overflow:auto}
+.front{display:grid;place-items:center;text-align:center;background:var(--card) linear-gradient(transparent 0 calc(100% - 22px),var(--acc) 0)}
+.back{transform:rotateY(180deg)}
+.word{font-weight:800;font-size:clamp(44px,11vw,120px);line-height:1;letter-spacing:-.03em;margin:0}
+.word span{color:var(--acc2)}
+.pron{display:flex;gap:10px 22px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:20px;color:var(--soft)}
+.pron b{font-weight:600;color:var(--ink);margin-inline-end:6px;font-size:14px}
+.tag{display:inline-block;margin-top:18px;background:var(--chip);color:var(--acc2);font-weight:600;border-radius:999px;padding:3px 14px;font-size:15px}
+.say{display:inline-grid;place-items:center;margin-top:20px;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);font-weight:600}
+.say:hover{background:var(--ink);color:var(--card)}
+.say:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.hint{margin:22px 0 0;font-size:14px;color:var(--soft)}
+.back h2{margin:0 0 4px;font-size:15px;color:var(--soft);font-weight:500}
+.sense{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.n{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#141a33;display:grid;place-items:center;font-weight:800;font-size:15px}
+.zh{font-weight:700;font-size:19px}
+.zh small{font-weight:500;color:var(--acc2);font-size:14px;margin-inline-start:6px}
+.en{grid-column:2;font-size:16.5px}
+.en em{font-style:normal;font-weight:600;color:var(--acc2);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--acc) 55%,transparent) 0)}
+.tr{grid-column:2;color:var(--soft);font-size:15px}
+.tip{margin-top:16px;background:var(--acc);color:#141a33;border-radius:14px;padding:14px 16px;font-size:15.5px}
+.tip b{display:block;font-size:14px;margin-bottom:2px}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.ctrl button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:rgba(255,255,255,.16);color:#fff;font:700 16px "Outfit","Noto Sans TC",sans-serif;cursor:pointer}
+.ctrl button#flipBtn{background:var(--acc);color:#141a33}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.ctrl button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.dots button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 14px "Outfit",sans-serif;cursor:pointer}
+.dots button[aria-current=true]{background:#fff;color:#1f45c4}
+.tabs{display:inline-flex;background:rgba(255,255,255,.14);border-radius:999px;padding:4px;margin-bottom:18px}
+.tabs button{min-height:40px;padding:0 20px;border:0;border-radius:999px;background:none;color:#fff;font:700 16px "Outfit","Noto Sans TC",sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:#1f45c4}
+.tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.quiz{background:var(--card);border-radius:22px;box-shadow:0 20px 44px rgba(0,0,0,.26);padding:clamp(22px,5vw,44px);max-width:760px;margin:6px auto 0}
+.qtop{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:9px;margin:8px 0 22px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.q{font-size:clamp(19px,3.4vw,24px);font-weight:600;line-height:1.45;margin:0 0 18px}
+.q u{text-decoration:none;display:inline-block;min-width:4.5em;border-bottom:3px solid var(--acc2)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.opts button{min-height:52px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:none;color:var(--ink);font:600 17px "Outfit","Noto Sans TC",sans-serif;text-align:start;cursor:pointer}
+.opts button:hover:not(:disabled){border-color:var(--acc2)}
+.opts button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opts button.ok{border-color:#1a9e5c;background:color-mix(in srgb,#1a9e5c 14%,transparent)}
+.opts button.no{border-color:#d93b3b;background:color-mix(in srgb,#d93b3b 12%,transparent)}
+.opts button:disabled{cursor:default}
+.fb{margin-top:18px;border-radius:14px;padding:14px 16px;font-size:16px}
+.fb.ok{background:color-mix(in srgb,#1a9e5c 14%,var(--card))}
+.fb.no{background:color-mix(in srgb,#d93b3b 12%,var(--card))}
+.fb strong{display:block;font-size:17px;margin-bottom:4px}
+.fb p{margin:4px 0 0}.fb .tr{color:var(--soft)}
+.qnext{margin-top:18px;min-height:46px;padding:0 24px;border-radius:999px;border:0;background:var(--acc);color:#141a33;font:700 16px "Outfit","Noto Sans TC",sans-serif;cursor:pointer}
+.qnext:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
+.score{text-align:center}
+.score .big{font-size:72px;font-weight:800;line-height:1;margin:10px 0}
+.score ul{text-align:start;margin:16px 0 0;padding-inline-start:20px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin:0 4px 14px}
+.add input{flex:1 1 200px;min-height:46px;border-radius:999px;border:0;padding:0 18px;font:16px "Outfit","Noto Sans TC",sans-serif;background:#fff;color:#141a33}
+.add input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.add button{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#141a33;font:700 16px "Outfit","Noto Sans TC",sans-serif;cursor:pointer}
+.add button:disabled{opacity:.5;cursor:default}
+.status{color:#fff;font-size:14px;margin:0 8px 12px;min-height:1.4em;opacity:.9}
+.del{display:block;margin:10px auto 0;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fff;font:600 14px "Outfit","Noto Sans TC",sans-serif;cursor:pointer}
+.new{display:inline-block;margin-inline-start:8px;background:var(--acc);color:#141a33;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;vertical-align:middle}
+.wl{list-style:none;margin:0;padding:0}
+.wl li{border-bottom:1px solid var(--line);padding:14px 0}
+.wl li:last-child{border:0}
+.wl .s{font-size:17px;font-weight:600}
+.wl .s b{color:var(--acc2);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--acc) 55%,transparent) 0)}
+.wl .m{color:var(--soft);font-size:14px;margin-top:2px}
+.wl .w{margin:6px 0 0;font-size:15px}
+.wl .b{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.wl .b button{min-height:36px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:none;color:var(--ink);font:600 14px "Outfit","Noto Sans TC",sans-serif;cursor:pointer}
+.cnt{background:#d93b3b;color:#fff;border-radius:6px;font-size:12px;font-weight:700;padding:0 6px;margin-inline-start:6px}
+.empty{text-align:center;color:var(--soft);padding:24px 0}
+.addbox{margin:0 10px 12px;background:var(--card);border-radius:18px;padding:0 18px}
+.addbox>summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}
+.addbox>summary::-webkit-details-marker{display:none}
+.af{display:grid;gap:12px;padding-bottom:18px}
+.af label{display:grid;gap:4px;font-size:14px;color:var(--soft);font-weight:500}
+.af input,.af select,.af textarea{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg2,transparent);color:var(--ink);padding:8px 12px;font:16px "Outfit","Noto Sans TC",sans-serif}
+.af textarea{min-height:72px;resize:vertical}
+.af input:focus-visible,.af select:focus-visible,.af textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.af .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.af details{display:block}.af details summary{min-height:44px;display:flex;align-items:center;color:var(--acc2);font-weight:600;cursor:pointer}
+.af details label{margin-bottom:12px}
+.af>button{min-height:54px;border-radius:999px;border:0;background:var(--acc);color:#141a33;font:700 17px "Outfit","Noto Sans TC",sans-serif;cursor:pointer}
+[hidden]{display:none!important}
+/* polish */
+header{display:block;margin-bottom:14px}
+header h1{font-size:22px;font-weight:800}
+header p{margin-top:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:520px;margin:0 auto 16px;display:grid}
+.tabs button{min-height:48px;padding:0 8px;font-size:16px}
+#learn,.quiz{max-width:760px;margin-inline:auto}
+.slide{padding:6px 10px 34px}
+.face{box-shadow:0 10px 24px rgba(5,15,60,.22)}
+.say{min-height:48px;padding:0 24px}
+.status:empty{display:none}
+.add{margin:0 10px 12px}
+.add input,.add button{min-height:52px}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin:0 auto;padding:0 10px}
+.ctrl button{min-height:54px;padding:0 8px;font-size:17px}
+.dots{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:520px;margin:14px auto 0;padding:2px 10px}
+.dots::-webkit-scrollbar{display:none}
+.dots button{flex:none;min-height:44px;padding:0 16px;font-size:15px}
+.dots:has(button:nth-child(-n+4):last-child){justify-content:center}
+.del{min-height:44px;padding:0 18px}
+.opts button{min-height:58px;font-size:18px}
+.qnext{min-height:54px;padding:0 28px;font-size:17px}
+.wl .b button{min-height:44px;padding:0 18px;font-size:15px}
+@media(max-width:560px){main{padding:18px 6px 40px}header{padding:0 10px}.quiz{margin-inline:10px;padding:20px}.qnext{width:100%}.word{font-size:clamp(40px,12.5vw,60px)}.pron{font-size:17px;gap:4px 16px}.face{padding:22px 18px}.zh{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.flip{transition:none}.deck{scroll-behavior:auto}}
+@media(max-width:560px){.flip{min-height:480px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>學測單字卡</h1><p id="help">點卡片翻面・左右滑動或按 ← → 換字</p></header>
+<div class="tabs"><button id="tLearn" aria-pressed="true">背單字</button><button id="tQuiz" aria-pressed="false">測驗</button><button id="tWrong" aria-pressed="false">錯題區</button></div>
+<div id="learn">
+<details class="addbox" id="addBox"><summary>＋ 新增自己的單字</summary>
+<form id="addForm" class="af">
+ <label>英文單字<input id="fWord" required maxlength="30" autocomplete="off" placeholder="例如 eager"></label>
+ <div class="two"><label>詞性<select id="fPos"><option>v. 動詞</option><option>n. 名詞</option><option>adj. 形容詞</option><option>adv. 副詞</option><option>phr. 片語</option></select></label><label>KK 音標（可不填）<input id="fKK" autocomplete="off" placeholder="[ˋigɚ]"></label></div>
+ <label>中文意思<input id="fZh1" required autocomplete="off" placeholder="例如 渴望的"></label>
+ <label>用法提示（可不填）<input id="fS1" autocomplete="off" placeholder="例如 be eager to + V"></label>
+ <label>例句（要用到這個單字）<input id="fEn1" required autocomplete="off" placeholder="She is eager to learn."></label>
+ <label>例句翻譯<input id="fTr1" autocomplete="off" placeholder="她很渴望學習。"></label>
+ <details><summary>加第二個意思（可不填）</summary>
+  <label>中文意思<input id="fZh2" autocomplete="off"></label>
+  <label>用法提示<input id="fS2" autocomplete="off"></label>
+  <label>例句<input id="fEn2" autocomplete="off"></label>
+  <label>例句翻譯<input id="fTr2" autocomplete="off"></label>
+ </details>
+ <label>記憶小技巧（可不填）<textarea id="fTip" rows="2" placeholder="例如 字根、諧音或聯想"></textarea></label>
+ <button>做成卡片</button>
+</form></details>
+<p class="status" id="status" aria-live="polite"></p>
+<div class="deck" id="deck"></div>
+<div class="ctrl"><button id="prev">‹ 上一個</button><button id="flipBtn">翻面</button><button id="next">下一個 ›</button></div>
+<div class="dots" id="dots"></div>
+</div>
+<div id="quiz" class="quiz" hidden></div>
+<div id="wrong" class="quiz" hidden></div>
+</main>
+<script>
+{
+const BASE=[
+ {plain:'abandon',parts:['a','band','on'],kk:'[əˋbændən]',ipa:'/əˈbændən/',pos:'v. 動詞',stress:'重音在第二音節 -ban-',
+  senses:[{zh:'拋棄、遺棄',s:'人、動物',en:'Do not [[abandon]] your pet.',tr:'不要拋棄你的寵物。'},{zh:'放棄',s:'計畫、希望',en:'He never [[abandoned]] his dream.',tr:'他從來沒有放棄他的夢想。'}],
+  tip:{head:'a + band + on',body:'一個樂團 (band) 在台上 (on) 演出，卻被觀眾「拋棄」了。abandon 就是「丟下不管」：丟下人或動物是拋棄，丟下計畫或夢想是放棄。'},
+  quiz:[
+   {q:'The little cat was ___ by its owner.',a:'abandoned',o:['reluctant','consequence','abandon'],tr:'那隻小貓被牠的主人遺棄了。',why:'「被遺棄」是被動語態 be + 過去分詞，所以用 abandoned。reluctant 是形容詞「不情願的」，consequence 是名詞「後果」，都不能放在 was ___ by 中間。'},
+   {q:'Don\'t ___ your dream just because it is hard.',a:'abandon',o:['reluctant','consequence','abandoned'],tr:'不要只因為很難就放棄你的夢想。',why:'Don\'t 後面要接原形動詞，所以是 abandon。abandon a dream / plan =「放棄夢想、計畫」。'},
+   {q:'「abandon」最接近哪一個意思？',a:'丟下不管、放棄',o:['堅持下去','勉強接受','承擔後果'],tr:'',why:'abandon 就是「丟下不管」：丟下人或動物是「拋棄」，丟下計畫或夢想是「放棄」。'}]},
+ {plain:'consequence',parts:['con','sequ','ence'],kk:'[ˋkɑnsəˌkwɛns]',ipa:'/ˈkɑnsəˌkwɛns/',pos:'n. 名詞',stress:'重音在第一音節 con-',
+  senses:[{zh:'後果、結果',s:'通常指不好的',en:'You must face the [[consequences]].',tr:'你必須承擔後果。'},{zh:'因此、結果',s:'as a consequence',en:'He did not study. [[As a consequence]], he failed.',tr:'他沒有讀書，結果不及格。'}],
+  tip:{head:'con + sequ + ence',body:'con 是「一起」，sequ 是「跟隨」（和 sequence 順序同源）。做了一件事之後「跟著一起來」的東西，就是後果。'},
+  quiz:[
+   {q:'If you break the rules, you have to face the ___.',a:'consequences',o:['abandon','reluctant','reluctantly'],tr:'如果你違反規定，就必須承擔後果。',why:'face the consequences 是固定說法「承擔後果」。the 後面要接名詞，只有 consequences 是名詞。'},
+   {q:'He didn\'t practice. As a ___, he lost the game.',a:'consequence',o:['reluctant','abandon','consequences'],tr:'他沒有練習，結果輸了比賽。',why:'as a consequence =「因此、結果」。前面有 a，所以要用單數 consequence，不能用 consequences。'},
+   {q:'「consequence」的中文意思是？',a:'後果、結果',o:['拋棄、放棄','不情願的','順序、次序'],tr:'',why:'con（一起）+ sequ（跟隨）：跟著一起來的東西就是「後果」。「順序」是 sequence，別搞混了。'}]},
+ {plain:'reluctant',parts:['re','luct','ant'],kk:'[rɪˋlʌktənt]',ipa:'/rɪˈlʌktənt/',pos:'adj. 形容詞',stress:'重音在第二音節 -luc-',
+  senses:[{zh:'不情願的、勉強的',s:'be reluctant to + V',en:'She was [[reluctant to]] go to school.',tr:'她不情願去上學。'},{zh:'勉強的（表情、動作）',s:'放在名詞前',en:'He gave a [[reluctant]] smile.',tr:'他勉強笑了一下。'}],
+  tip:{head:'re + luct + ant',body:'re 是「往回」，luct 是「掙扎」。一直往回掙扎、不想往前走，就是「不情願」。學測最常考 be reluctant to + 原形動詞。'},
+  quiz:[
+   {q:'Tom was ___ to lend me his new bike.',a:'reluctant',o:['abandoned','consequence','abandon'],tr:'Tom 不太情願把他的新腳踏車借我。',why:'be reluctant to + 原形動詞 =「不情願做某事」，這是學測最常考的用法。'},
+   {q:'She said yes with a ___ smile. She didn\'t really want to go.',a:'reluctant',o:['abandon','consequence','abandonment'],tr:'她勉強笑著答應了，其實她並不想去。',why:'名詞 smile 前面要放形容詞，而後一句說她其實不想去，所以是 reluctant「勉強的、不情願的」。'}]}
+];
+let mine=[];
+const words=()=>[...BASE,...mine];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mark=t=>esc(t).replace(/\[\[(.+?)\]\]/g,'<em>$1</em>');
+const deck=document.getElementById('deck'),dots=document.getElementById('dots'),statusEl=document.getElementById('status');
+let cur=0,slides=[],cards=[];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){cur=slides.indexOf(e.target);paint()}},{root:deck,threshold:.6});
+const card=(x,i)=>`<div class="slide"><button class="flip" aria-label="${esc(x.plain)} 單字卡，點一下翻面">
+ <div class="face front"><div>
+  <p class="word">${esc(x.parts[0])}<span>${esc(x.parts[1])}</span>${esc(x.parts[2])}</p>
+  <div class="pron">${x.kk?`<div><b>KK</b>${esc(x.kk)}</div>`:''}${x.ipa?`<div><b>IPA</b>${esc(x.ipa)}</div>`:''}</div>
+  <span class="tag">${esc(x.pos)}</span>${x.mine?'<span class="new">自己加的</span>':''}<br>
+  <span class="say" role="button" tabindex="0" data-i="${i}">▶ 聽發音</span>
+  <p class="hint">${x.stress?esc(x.stress)+'　·　':''}點卡片看中文意思</p>
+ </div></div>
+ <div class="face back"><h2>${esc(x.plain)} 的中文意思與例句</h2>${x.senses.map((s,j)=>`<div class="sense"><div class="n">${j+1}</div><div class="zh">${esc(s.zh)}<small>${esc(s.s)}</small></div><div class="en">${mark(s.en)}</div><div class="tr">${esc(s.tr)}</div></div>`).join('')}${x.tip.head||x.tip.body?`<div class="tip"><b>記憶小技巧${x.tip.head?'：'+esc(x.tip.head):''}</b>${esc(x.tip.body)}</div>`:''}</div>
+</button>${x.mine?`<button class="del" data-del="${esc(x.plain)}">刪除這張卡</button>`:''}</div>`;
+const render=(goTo)=>{
+ const W=words();
+ slides.forEach(s=>io.unobserve(s));
+ deck.innerHTML=W.map(card).join('');
+ dots.innerHTML=W.map((x,i)=>`<button data-i="${i}">${esc(x.plain)}</button>`).join('');
+ slides=[...deck.children];cards=slides.map(s=>s.querySelector('.flip'));
+ slides.forEach(s=>io.observe(s));
+ cur=Math.min(goTo??cur,W.length-1);
+ deck.scrollTo({left:slides[cur].offsetLeft-slides[0].offsetLeft});
+ paint();
+};
+const paint=()=>{[...dots.children].forEach((b,i)=>b.setAttribute('aria-current',i===cur));document.getElementById('prev').disabled=cur===0;document.getElementById('next').disabled=cur===slides.length-1};
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:slides[i].offsetLeft-slides[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const speak=w=>{try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+deck.addEventListener('click',e=>{
+ const s=e.target.closest('.say');if(s){e.stopPropagation();speak(words()[+s.dataset.i].plain);return}
+ const d=e.target.closest('.del');if(d){removeWord(d.dataset.del);return}
+ const c=e.target.closest('.flip');if(c)c.classList.toggle('on')});
+deck.addEventListener('keydown',e=>{const s=e.target.closest('.say');if(s&&e.key==='Enter'){e.preventDefault();e.stopPropagation();speak(words()[+s.dataset.i].plain)}});
+document.getElementById('prev').addEventListener('click',()=>go(cur-1));
+document.getElementById('next').addEventListener('click',()=>go(cur+1));
+document.getElementById('flipBtn').addEventListener('click',()=>cards[cur].classList.toggle('on'));
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+let mode='learn';
+document.addEventListener('keydown',e=>{if(mode!=='learn'||e.target.closest('input'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+render(0);
+
+/* ---- saving (this browser only) ---- */
+const LS='vocab-offline-words-v1',LSW='vocab-offline-wrong-v1';
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
+function valid(x){return x&&typeof x.plain==='string'&&Array.isArray(x.parts)&&x.parts.length===3&&Array.isArray(x.senses)&&x.senses.length&&x.tip}
+mine=lsGet(LS,[]).filter(valid);
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify(mine))}catch(e){statusEl.textContent='這個瀏覽器不能儲存資料，關掉後新加的單字會消失。'}};
+if(mine.length)render(0);
+const removeWord=w=>{if(!confirmDel(w))return;mine=mine.filter(x=>x.plain!==w);lsSave();render();statusEl.textContent=`已刪除 ${w}。`};
+let pendingDel='';
+const confirmDel=w=>{if(pendingDel===w){pendingDel='';return true}pendingDel=w;statusEl.textContent=`再按一次「刪除這張卡」就會刪除 ${w}。`;return false};
+
+/* ---- 錯題區 ---- */
+let wrongBook=lsGet(LSW,{})||{};
+const qkey=x=>(x.word+'|'+x.q).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,120);
+const saveW=()=>{try{localStorage.setItem(LSW,JSON.stringify(wrongBook))}catch(e){}paintW()};
+const paintW=()=>{const n=Object.keys(wrongBook).length;document.getElementById('tWrong').innerHTML='錯題區'+(n?`<span class="cnt">${n}</span>`:'')};
+const addWrong=x=>{const k=qkey(x),o=wrongBook[k];wrongBook[k]={q:x.q,a:x.a,o:x.o,tr:x.tr||'',why:x.why||'',word:x.word||'',n:(o?o.n:0)+1,last:Date.now()};saveW()};
+const unWrong=k=>{delete wrongBook[k];saveW()};
+paintW();
+
+/* ---- adding your own words ---- */
+const form=document.getElementById('addForm');
+const V=id=>document.getElementById(id).value.trim();
+const markIn=(en,w)=>{const stem=w.length>4&&/e$/.test(w)?w.slice(0,-1):w;const re=new RegExp('\\b('+stem.replace(/[^a-z' -]/g,'')+'[a-z]*)','i');return re.test(en)?en.replace(re,'[[$1]]'):null};
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const w=V('fWord').toLowerCase();
+ if(!/^[a-z][a-z' -]{0,29}$/.test(w)){statusEl.textContent='單字只能有英文字母。';return}
+ if(words().some(x=>x.plain===w)){statusEl.textContent=`${w} 已經有卡片了。`;return}
+ const senses=[];
+ for(const n of ['1','2']){
+  const zh=V('fZh'+n),en=V('fEn'+n);if(!zh&&!en)continue;
+  if(!zh||!en){statusEl.textContent=`第 ${n} 個意思的中文和例句都要填。`;return}
+  const m=markIn(en,w);if(!m){statusEl.textContent=`第 ${n} 個例句裡要用到 ${w}（或它的變化形，例如 ${w}s、${w}ed）。`;return}
+  senses.push({zh,s:V('fS'+n),en:m,tr:V('fTr'+n)});
+ }
+ if(!senses.length){statusEl.textContent='至少要填一個中文意思和例句。';return}
+ const kk=V('fKK');
+ mine.push({plain:w,parts:['',w,''],kk:kk?(/^\[/.test(kk)?kk:'['+kk+']'):'',ipa:'',pos:V('fPos'),stress:'',senses,tip:{head:'',body:V('fTip')},quiz:[],mine:true,added:Date.now()});
+ lsSave();form.reset();render(words().length-1);
+ statusEl.textContent=`${w} 做好了，也已經加進測驗。`;
+});
+const autoQuiz=x=>{
+ const others=words().filter(o=>o.plain!==x.plain);
+ const pick=(arr,n)=>shuf(arr).slice(0,n);
+ const out=[];
+ for(const s of x.senses){
+  const m=s.en.match(/\[\[(.+?)\]\]/);if(!m)continue;
+  const ans=m[1].toLowerCase(),opts=pick([...new Set(others.map(o=>o.plain))].filter(o=>o!==ans),3);
+  if(opts.length<2)continue;
+  out.push({q:s.en.replace(/\[\[.+?\]\]/,'___'),a:m[1],o:opts,tr:s.tr,why:`${x.plain} 的意思是「${s.zh}」${s.s?'（'+s.s+'）':''}，放進句子才通順。`});
+ }
+ const zh=pick([...new Set(others.flatMap(o=>o.senses.map(t=>t.zh)))].filter(z=>z!==x.senses[0].zh),3);
+ if(zh.length>=2)out.push({q:`「${x.plain}」的中文意思是？`,a:x.senses[0].zh,o:zh,tr:'',why:x.tip.body||`${x.plain} 的意思是「${x.senses[0].zh}」。`});
+ return out;
+};
+
+/* ---- quiz ---- */
+const qz=document.getElementById('quiz');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let order=[],qi=0,score=0,wrong=[],review=false;
+const startQuiz=()=>{
+ const tag=x=>(x.mine?autoQuiz(x):x.quiz).map(q=>({...q,word:x.plain}));
+ const own=shuf(mine.flatMap(tag)),base=shuf(BASE.flatMap(tag));
+ review=false;order=shuf([...own,...base].slice(0,Math.min(16,Math.max(8,own.length))));qi=0;score=0;wrong=[];showQ()};
+const startReview=()=>{review=true;order=shuf(Object.values(wrongBook));qi=0;score=0;wrong=[];setMode('quiz',true)};
+const fill=(q,a)=>q.includes('___')?esc(q).replace('___',a):esc(q)+'<br>答案：'+a;
+const showQ=()=>{
+ if(qi>=order.length){
+  qz.innerHTML=`<div class="score"><p class="qtop" style="justify-content:center">測驗結束</p><p class="big">${score} / ${order.length}</p><p>${score===order.length?'全對！這些字你已經記住了。':'答錯的題目已經記到「錯題區」，之後可以再複習。'}</p>${wrong.length?`<ul>${wrong.map(x=>`<li>${fill(x.q,'<b>'+esc(x.a)+'</b>')}</li>`).join('')}</ul>`:''}<button class="qnext" id="again">${review?'再練一次錯題':'重新測驗'}</button></div>`;
+  document.getElementById('again').onclick=()=>review?(Object.keys(wrongBook).length?startReview():setMode('wrong')):startQuiz();return}
+ const x=order[qi],opts=shuf([x.a,...x.o]);
+ qz.innerHTML=`<div class="qtop"><span>第 ${qi+1} 題，共 ${order.length} 題</span><span>答對 ${score} 題</span></div><div class="bar"><i style="width:${qi/order.length*100}%"></i></div><p class="q">${esc(x.q).replace('___','<u>&nbsp;</u>')}</p><div class="opts">${opts.map((o,k)=>`<button data-k="${k}">${esc(o)}</button>`).join('')}</div><div id="fb"></div>`;
+ qz.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(b)answer(b,x,opts)};
+ qz.querySelector('.opts button').focus({preventScroll:true});
+};
+const answer=(b,x,opts)=>{
+ const ok=opts[+b.dataset.k]===x.a,btns=[...qz.querySelectorAll('.opts button')];
+ btns.forEach(t=>{t.disabled=true;if(opts[+t.dataset.k]===x.a)t.classList.add('ok')});
+ if(ok){score++;if(review&&wrongBook[qkey(x)]){unWrong(qkey(x));}}else{b.classList.add('no');wrong.push(x);addWrong(x)}
+ const fb=document.getElementById('fb');
+ fb.className='fb '+(ok?'ok':'no');
+ fb.innerHTML=`<strong>${ok?(review?'答對了！已從錯題區移除。':'答對了！'):'答錯了，正確答案是 '+esc(x.a)+'（已記到錯題區）'}</strong>${x.tr?`<p class="tr">${esc(x.tr)}</p>`:''}<p>${ok?'':'原因：'}${esc(x.why)}</p>`;
+ fb.insertAdjacentHTML('afterend',`<button class="qnext" id="qn">${qi+1<order.length?'下一題 ›':'看成績'}</button>`);
+ const n=document.getElementById('qn');n.onclick=()=>{qi++;showQ()};n.focus({preventScroll:true});
+};
+const wrongEl=document.getElementById('wrong');
+const HELP={learn:'點卡片翻面・左右滑動或按 ← → 換字',quiz:'選出正確答案，答錯會自動記到錯題區',wrong:'答錯過的題目都在這裡，練到答對就會移除'};
+const setMode=(m,keep)=>{mode=m;document.getElementById('learn').hidden=m!=='learn';qz.hidden=m!=='quiz';wrongEl.hidden=m!=='wrong';
+ for(const [id,k] of [['tLearn','learn'],['tQuiz','quiz'],['tWrong','wrong']])document.getElementById(id).setAttribute('aria-pressed',m===k);
+ document.getElementById('help').textContent=HELP[m];
+ if(m==='quiz'){if(keep)showQ();else startQuiz()}else if(m==='wrong')renderWrong();else render()};
+document.getElementById('tLearn').addEventListener('click',()=>setMode('learn'));
+document.getElementById('tQuiz').addEventListener('click',()=>setMode('quiz'));
+document.getElementById('tWrong').addEventListener('click',()=>setMode('wrong'));
+const renderWrong=()=>{
+ const list=Object.values(wrongBook).sort((a,b)=>b.last-a.last);
+ if(!list.length){wrongEl.innerHTML='<p class="empty">目前沒有錯題。去「測驗」做做看，答錯的題目會自動記在這裡。</p>';return}
+ wrongEl.innerHTML=`<div class="qtop"><span>共 ${list.length} 題</span><span>答對就會從錯題區移除</span></div><button class="qnext" id="rv" style="margin:12px 0 8px">練習這 ${list.length} 題錯題</button><ul class="wl">${list.map(x=>`<li><div class="s">${fill(x.q,'<b>'+esc(x.a)+'</b>')}</div><div class="m">${esc(x.word)}・答錯 ${x.n} 次</div>${x.tr?`<p class="w">${esc(x.tr)}</p>`:''}<p class="w">原因：${esc(x.why)}</p><div class="b"><button data-card="${esc(x.word)}">看單字卡</button><button data-rm="${esc(qkey(x))}">移除</button></div></li>`).join('')}</ul>`;
+};
+wrongEl.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='rv')startReview();
+ else if(t.dataset.rm){unWrong(t.dataset.rm);renderWrong()}
+ else if(t.dataset.card){const i=words().findIndex(w=>w.plain===t.dataset.card);setMode('learn');if(i>=0)render(i)}
+});
+
+}
+</script>
+</body>
+</html>
